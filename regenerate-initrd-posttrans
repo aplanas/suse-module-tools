@@ -103,7 +103,13 @@ for f in "$dir"/*; do
 			kver=${kver#*-}
 			;;
 	esac
-	[ -d /lib/modules/"$kver" ] || {
+	if [ -n "$is_sdbootutil" ]; then
+		# After a transaction the default snapshot is not the running one
+		/usr/bin/sdbootutil --default-snapshot list-kernels 2>/dev/null |
+			grep -q "^[a-z]* /lib/modules/$kver/"
+	else
+		[ -d /lib/modules/"$kver" ]
+	fi || {
 		echo "$0: skipping invalid kernel version $dir/$kver"
 		continue
 	}
